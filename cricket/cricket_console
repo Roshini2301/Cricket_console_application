@@ -1,0 +1,128 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_PLAYERS 11
+
+struct Player {
+    char name[30];
+    int runs;
+    int balls;
+};
+
+struct Team {
+    char name[30];
+    struct Player players[MAX_PLAYERS];
+};
+
+int totalRuns = 0, wickets = 0, overs = 0, balls = 0;
+
+void addTeam(struct Team *team) {
+    printf("Enter Team Name: ");
+    scanf("%s", team->name);
+
+    printf("Enter Player Names:\n");
+    for(int i = 0; i < MAX_PLAYERS; i++) {
+        printf("Player %d: ", i + 1);
+        scanf("%s", team->players[i].name);
+        team->players[i].runs = 0;
+        team->players[i].balls = 0;
+    }
+}
+
+void displayTeam(struct Team team) {
+    printf("\nTeam: %s\n", team.name);
+    printf("--------------------------\n");
+
+    for(int i = 0; i < MAX_PLAYERS; i++) {
+        printf("%2d. %s\n", i + 1, team.players[i].name);
+    }
+}
+
+void updateScore(struct Team *team) {
+    int playerNo, run;
+
+    printf("Enter Player Number (1-11): ");
+    scanf("%d", &playerNo);
+
+    printf("Runs scored (0-6, -1 for wicket): ");
+    scanf("%d", &run);
+
+    if(run == -1) {
+        wickets++;
+        printf("Wicket!\n");
+    } else {
+        team->players[playerNo - 1].runs += run;
+        team->players[playerNo - 1].balls++;
+        totalRuns += run;
+    }
+
+    balls++;
+
+    if(balls == 6) {
+        overs++;
+        balls = 0;
+    }
+}
+
+void scoreCard(struct Team team) {
+    printf("\n====== SCORECARD ======\n");
+    printf("Team : %s\n", team.name);
+    printf("Score: %d/%d\n", totalRuns, wickets);
+    printf("Overs: %d.%d\n\n", overs, balls);
+
+    printf("%-20s %-10s %-10s\n", "Player", "Runs", "Balls");
+
+    for(int i = 0; i < MAX_PLAYERS; i++) {
+        printf("%-20s %-10d %-10d\n",
+               team.players[i].name,
+               team.players[i].runs,
+               team.players[i].balls);
+    }
+}
+
+int main() {
+
+    struct Team team;
+    int choice;
+
+    while(1) {
+
+        printf("\n===== CRICKET MENU =====\n");
+        printf("1. Add Team\n");
+        printf("2. Display Team\n");
+        printf("3. Update Score\n");
+        printf("4. Display Scorecard\n");
+        printf("5. Exit\n");
+
+        printf("Enter Choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+
+            case 1:
+                addTeam(&team);
+                break;
+
+            case 2:
+                displayTeam(team);
+                break;
+
+            case 3:
+                updateScore(&team);
+                break;
+
+            case 4:
+                scoreCard(team);
+                break;
+
+            case 5:
+                printf("Thank You!\n");
+                return 0;
+
+            default:
+                printf("Invalid Choice!\n");
+        }
+    }
+
+    return 0;
+}
